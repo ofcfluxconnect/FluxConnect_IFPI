@@ -1,0 +1,275 @@
+/* Visao do bioquimico (laboratorio): so o que as telas de amostras, analises e laudos tem de proprio.
+   O restante vem de paciente_base, recepcao_visual, paciente_visual e profissional_visual. */
+
+/* ========== ETIQUETA DA SITUACAO DO RESULTADO ========== */
+body.rv .tag-sit {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+body.rv .sit-normal {
+  background: var(--p-verde-bg);
+  color: var(--p-verde);
+}
+
+body.rv .sit-alterado {
+  background: var(--p-laranja-bg);
+  color: var(--p-laranja);
+}
+
+body.rv .sit-critico {
+  background: var(--p-vermelho-bg);
+  color: var(--p-vermelho);
+}
+
+body.rv .sit-vazio {
+  color: var(--rv-texto-suave);
+  font-weight: 500;
+}
+
+/* ========== DADOS DA AMOSTRA / DO LAUDO ========== */
+body.rv .laudo-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+body.rv .caixa > .laudo-meta {
+  padding: 12px 22px 6px;
+}
+
+body.rv .laudo-meta > div {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--p-sup2);
+  min-width: 0;
+}
+
+body.rv .laudo-meta > .meta-larga {
+  grid-column: 1 / -1;
+}
+
+body.rv .laudo-meta dt {
+  font-size: 13px;
+  color: var(--rv-texto-suave);
+}
+
+body.rv .laudo-meta dd {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ========== TABELAS DE RESULTADO ========== */
+body.rv .tabela-laudo,
+body.rv .tabela-analitos {
+  border: 1px solid var(--rv-borda);
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+body.rv .tabela-laudo th,
+body.rv .tabela-laudo td,
+body.rv .tabela-analitos th,
+body.rv .tabela-analitos td {
+  padding: 12px 16px;
+  font-size: 16px;
+  vertical-align: middle;
+}
+
+body.rv .tabela-laudo th,
+body.rv .tabela-analitos th {
+  font-size: 13.5px;
+}
+
+/* valor fora da referencia */
+body.rv .tabela-laudo .fora-referencia td {
+  color: var(--p-vermelho);
+  font-weight: 600;
+}
+
+body.rv .area-analitos {
+  padding: 12px 22px 22px;
+  overflow-x: auto;
+}
+
+body.rv .tabela-analitos {
+  min-width: 620px;
+}
+
+body.rv .tabela-analitos .nome-analito {
+  font-weight: 600;
+}
+
+/* campo do resultado, com a unidade ao lado */
+body.rv .campo-resultado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 210px;
+  max-width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--rv-borda);
+  border-radius: 10px;
+  background: var(--p-sup2);
+}
+
+body.rv .campo-resultado:focus-within {
+  border-color: var(--rv-azul);
+  box-shadow: 0 0 0 3px rgba(29, 100, 242, 0.12);
+}
+
+body.rv .campo-resultado.invalido {
+  border-color: #dc2626;
+}
+
+body.rv .campo-resultado input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+
+body.rv .campo-resultado em {
+  font-size: 13.5px;
+  font-style: normal;
+  color: var(--rv-texto-suave);
+  white-space: nowrap;
+}
+
+body.rv .linha-critica td {
+  background: var(--p-vermelho-bg);
+}
+
+/* ========== CONCLUSAO E VALOR CRITICO ========== */
+body.rv .area-conclusao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 22px 22px;
+}
+
+body.rv .area-conclusao .btn-secundario {
+  align-self: flex-start;
+}
+
+/* faixa de aviso que nao e de perigo (ex.: laudo em retificacao) */
+body.rv .faixa-alerta.faixa-info {
+  border-color: rgba(180, 83, 9, 0.3);
+  background: var(--p-laranja-bg);
+  color: var(--p-laranja);
+}
+
+/* ========== CONFERENCIA AO RECEBER A AMOSTRA ========== */
+body.rv .lista-conferencia {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+
+body.rv .assinatura-laudo {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rv-borda);
+  font-size: 14.5px;
+  color: var(--rv-texto-suave);
+}
+
+body.rv .assinatura-laudo strong {
+  color: var(--rv-texto);
+}
+
+/* ========== BARRA DE BAIXO (tela de analise) ========== */
+body.rv .barra-botoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body.rv .barra-botoes .btn-secundario {
+  height: 50px;
+}
+
+body.rv .coluna-consulta {
+  max-width: 980px;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  body.rv .laudo-meta {
+    grid-template-columns: 1fr;
+  }
+
+  body.rv .barra-botoes {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  body.rv .barra-botoes .btn-secundario {
+    flex: 0 0 auto;
+    height: 48px;
+    padding: 0 14px;
+  }
+
+  body.rv .barra-botoes .btn-primario {
+    flex: 1;
+  }
+
+  body.rv .area-analitos,
+  body.rv .area-conclusao,
+  body.rv .caixa > .laudo-meta {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* na impressao sai so o laudo */
+@media print {
+  body.imprimindo-laudo {
+    display: block;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  body.imprimindo-laudo > *:not(#modalLaudo) {
+    display: none !important;
+  }
+
+  body.imprimindo-laudo #modalLaudo {
+    position: static;
+    display: block;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  body.imprimindo-laudo #modalLaudo .modal-caixa {
+    max-width: none;
+    max-height: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  body.imprimindo-laudo #modalLaudo .modal-rodape,
+  body.imprimindo-laudo #modalLaudo .modal-x {
+    display: none;
+  }
+}
