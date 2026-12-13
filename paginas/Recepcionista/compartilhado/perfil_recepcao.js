@@ -3,6 +3,7 @@
 // - PerfilRecepcao.aoAtualizar(fn)  -> chama fn(perfil) agora e sempre que o perfil mudar
 // - PerfilRecepcao.abrir()          -> leva para a tela "Minha Conta" (minha_conta_recepcionista)
 // - PerfilRecepcao.iniciais(nome)   -> "Ana Clara" -> "AC"
+// - PerfilRecepcao.salvar(campos)   -> grava os campos editados (inclui "foto"); devolve true se deu certo
 // Tambem coloca o nome e as iniciais no botao do usuario da barra lateral.
 // Se houver ajustes salvos no localStorage ("fluxconnect_perfil_recepcao"), eles
 // sobrescrevem os dados de exemplo.
@@ -21,6 +22,7 @@
     sexo: "Feminino",
     celular: "(86) 99812-3456",
     ramal: "204",
+    foto: "",
     cargo: "Recepcionista",
     matricula: "REC-0142",
     unidade: "Clínica FluxConnect — Centro",
@@ -63,7 +65,16 @@
       var nome = b.querySelector(".nome-user");
       var avatar = b.querySelector(".avatar-user");
       if (nome) nome.textContent = p.nome;
-      if (avatar) avatar.textContent = iniciais(p.nomeCompleto || p.nome);
+      if (avatar && p.foto) {
+        avatar.textContent = "";
+        var img = document.createElement("img");
+        img.src = p.foto;
+        img.alt = "";
+        img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;display:block";
+        avatar.appendChild(img);
+      } else if (avatar) {
+        avatar.textContent = iniciais(p.nomeCompleto || p.nome);
+      }
       b.setAttribute("aria-label", p.nome + " — opções da conta");
     });
   }
@@ -74,7 +85,20 @@
     ouvintes.forEach(function (fn) { fn(p); });
   }
 
+  // grava so os campos informados por cima do que ja estava salvo
+  function salvar(campos) {
+    var s = salvo();
+    Object.keys(campos).forEach(function (k) {
+      if (k === "endereco") s.endereco = Object.assign({}, s.endereco || {}, campos.endereco);
+      else s[k] = campos[k];
+    });
+    try { localStorage.setItem(CHAVE, JSON.stringify(s)); } catch (e) { return false; }
+    avisar();
+    return true;
+  }
+
   window.PerfilRecepcao = {
+    salvar: salvar,
     PAGINA_CONTA: PAGINA_CONTA,
     dados: dados,
     iniciais: iniciais,
