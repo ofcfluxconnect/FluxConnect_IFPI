@@ -1,79 +1,112 @@
-const PAGINA_LOGIN = "../../tela_login/fluxconnect_login_enxuto/index.html";
+// Minha Conta: dados do cadastro do paciente (compartilhado/paciente_dados.js), edicao e saida da conta.
 
-// Configura o comportamento do botão de mostrar/ocultar CPF
+var PAGINA_LOGIN = Paciente.url("tela_login/fluxconnect_login_enxuto/index.html");
+var cpfVisivel = false;
+
+function preencherDados() {
+  var p = Paciente.perfil();
+  var texto = function (id, valor) { document.getElementById(id).textContent = valor || "—"; };
+
+  PerfilEdicao.desenharAvatar(document.getElementById("avatarPerfil"), p.foto, p.iniciais);
+  texto("perfilNome", p.nomeCurto);
+  texto("perfilEmail", p.email);
+  texto("perfilDesde", "Paciente desde " + p.desde);
+
+  texto("dadoNome", p.nome);
+  texto("dadoNascimento", p.nascimento);
+  texto("dadoSexo", p.sexo);
+  texto("dadoTelefone", p.telefone);
+  texto("dadoEmail", p.email);
+  texto("dadoConvenio", p.convenio);
+  texto("dadoRua", p.rua);
+  texto("dadoNumero", p.numero);
+  texto("dadoBairro", p.bairro);
+  texto("dadoCidade", p.cidade);
+  texto("dadoEstado", p.estado);
+  texto("dadoCep", p.cep);
+}
+
+// botao Mostrar/Ocultar do CPF
 function configurarCpf() {
-  const botao = document.getElementById("btnMostrarCpf");
-  const elementoCpf = document.getElementById("dadoCpf");
+  var botao = document.getElementById("btnMostrarCpf");
+  var campo = document.getElementById("dadoCpf");
+  var cpf = Paciente.perfil().cpf;
 
-    if (!elementoCpf || !botao) return; 
-    let cpfVisivel = false;
+  function desenhar() {
+    campo.textContent = cpfVisivel ? cpf : "***.***.***-**";
+    botao.textContent = cpfVisivel ? "Ocultar" : "Mostrar";
+    botao.setAttribute("aria-pressed", cpfVisivel);
+  }
 
-    let cpfCompleto =  "123.456.789-10";
-    let cpfMascarado = "***.***.***-**";
+  botao.addEventListener("click", function () {
+    cpfVisivel = !cpfVisivel;
+    desenhar();
+  });
+  desenhar();
+}
 
-    // Aplica a máscara assim que a página carrega
-    elementoCpf.textContent = cpfMascarado;
-
-    // Adiciona o evento de clique no botão
-    botao.addEventListener("click", function (e) {
-      e.preventDefault(); // previne q o botao atualize a pagina
-      cpfVisivel = !cpfVisivel;
-
-      if (cpfVisivel) {
-        elementoCpf.textContent = cpfCompleto;
-        botao.textContent = "Ocultar";
-      }else{
-        elementoCpf.textContent = cpfMascarado;
-        botao.textContent = "Mostrar";
+// janela "Editar dados" (nome, contato, endereco e foto; o CPF nao muda)
+function configurarEdicao() {
+  document.getElementById("btnEditar").addEventListener("click", function () {
+    var p = Paciente.perfil();
+    PerfilEdicao.abrir({
+      titulo: "Editar dados",
+      sub: "Atualize suas informações e a foto do perfil.",
+      iniciais: p.iniciais,
+      foto: p.foto,
+      campos: [
+        { id: "nome", rotulo: "Nome completo", valor: p.nome, largo: true, obrigatorio: true, maxlength: 80 },
+        { id: "cpf", rotulo: "CPF", valor: p.cpf, bloqueado: true },
+        { id: "nascimento", rotulo: "Data de nascimento", tipo: "date", valor: PerfilEdicao.brParaIso(p.nascimento) },
+        { id: "sexo", rotulo: "Sexo", tipo: "select", valor: p.sexo, opcoes: ["Masculino", "Feminino", "Outro", "Prefiro não informar"] },
+        { id: "telefone", rotulo: "Celular (WhatsApp)", tipo: "tel", valor: p.telefone, mascara: "telefone", maxlength: 15, obrigatorio: true },
+        { id: "email", rotulo: "E-mail", tipo: "email", valor: p.email, obrigatorio: true, maxlength: 80 },
+        { id: "convenio", rotulo: "Convênio", valor: p.convenio, maxlength: 40 },
+        { id: "rua", rotulo: "Rua", valor: p.rua, maxlength: 80 },
+        { id: "numero", rotulo: "Número", valor: p.numero, maxlength: 8 },
+        { id: "bairro", rotulo: "Bairro", valor: p.bairro, maxlength: 60 },
+        { id: "cidade", rotulo: "Cidade", valor: p.cidade, maxlength: 60 },
+        { id: "estado", rotulo: "Estado", valor: p.estado, maxlength: 40 },
+        { id: "cep", rotulo: "CEP", valor: p.cep, mascara: "cep", maxlength: 9 }
+      ],
+      aoSalvar: function (v, foto) {
+        var novos = {
+          nome: v.nome, nascimento: PerfilEdicao.isoParaBr(v.nascimento), sexo: v.sexo, telefone: v.telefone,
+          email: v.email, convenio: v.convenio, rua: v.rua, numero: v.numero, bairro: v.bairro,
+          cidade: v.cidade, estado: v.estado, cep: v.cep
+        };
+        if (foto !== undefined) novos.foto = foto;
+        if (!Paciente.salvarPerfil(novos)) return "Não foi possível salvar: a foto é grande demais para o navegador. Tente outra imagem.";
+        preencherDados();
+        PacienteUI.sucesso("Dados atualizados com sucesso!");
       }
     });
+  });
 }
 
-// Configura o modal de confirmação para sair da conta
+// confirmacao antes de sair
 function configurarSair() {
-  const modal = document.getElementById("modalSair");
-  const btnSair = document.getElementById("btnSair");
-  const btnCancelar = document.getElementById("btnCancelarSair");
-  const btnConfirmar = document.getElementById("btnConfirmarSair");
-
-  if (!modal) return;
-
-  function fechar() {
-    modal.classList.remove("visivel");
-  }
-
-  if (btnSair) {
-    btnSair.addEventListener("click", function () {
-      modal.classList.add("visivel");
+  document.getElementById("btnSair").addEventListener("click", function () {
+    var caixa = PacienteUI.modal({
+      titulo: "Deseja sair da sua conta?",
+      sub: "Você será levado para a tela de login.",
+      icone: "fechar",
+      cor: "vermelho",
+      corpo: '<p class="texto-modal">Para voltar ao portal você precisará entrar novamente.</p>',
+      rodape:
+        '<button type="button" class="btn-secundario" data-fechar-modal data-foco>Cancelar</button>' +
+        '<button type="button" class="btn-perigo btn-cheio" id="btnConfirmarSair">Sair</button>'
     });
-  }
-
-  if (btnCancelar) {
-    btnCancelar.addEventListener("click", fechar);
-  }
-
-  // Fecha o modal ao clicar fora da caixa branca
-  modal.addEventListener("click", function (e) {
-    if (e.target === modal) fechar();
-  });
-
-  // Fecha o modal ao apertar a tecla ESC
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") fechar();
-  });
-
-  // Confirma a saída e redireciona
-  if (btnConfirmar) {
-    btnConfirmar.addEventListener("click", function () {
-      sessionStorage.removeItem("perfil");
-      sessionStorage.removeItem("nomeUsuario");
+    caixa.querySelector("#btnConfirmarSair").addEventListener("click", function () {
+      ["perfil", "nomeUsuario", "emailUsuario"].forEach(function (k) { sessionStorage.removeItem(k); });
       window.location.href = PAGINA_LOGIN;
     });
-  }
+  });
 }
 
-// Inicializa as funções apenas quando o HTML terminar de carregar
 document.addEventListener("DOMContentLoaded", function () {
+  preencherDados();
   configurarCpf();
+  configurarEdicao();
   configurarSair();
 });

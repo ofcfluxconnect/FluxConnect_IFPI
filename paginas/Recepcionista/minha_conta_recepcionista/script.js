@@ -38,7 +38,7 @@ function montar(p) {
   var end = p.endereco || {};
 
   // cabecalho
-  preencher("contaAvatar", PerfilRecepcao.iniciais(p.nomeCompleto || p.nome));
+  PerfilEdicao.desenharAvatar(document.getElementById("contaAvatar"), p.foto, PerfilRecepcao.iniciais(p.nomeCompleto || p.nome));
   preencher("contaNome", p.nome);
   preencher("contaEmail", p.email);
   preencher("contaCargo", p.cargo);
@@ -74,6 +74,47 @@ function configurarCpf() {
   document.getElementById("btnMostrarCpf").addEventListener("click", function () {
     cpfVisivel = !cpfVisivel;
     mostrarCpf();
+  });
+}
+
+// janela "Editar dados": pessoais, contato, endereco e foto (CPF, cargo e vinculo ficam bloqueados)
+function configurarEdicao() {
+  document.getElementById("btnEditar").addEventListener("click", function () {
+    var p = PerfilRecepcao.dados();
+    var e = p.endereco || {};
+    PerfilEdicao.abrir({
+      titulo: "Editar dados",
+      sub: "Atualize suas informações e a foto do perfil.",
+      iniciais: PerfilRecepcao.iniciais(p.nomeCompleto || p.nome),
+      foto: p.foto,
+      campos: [
+        { id: "nomeCompleto", rotulo: "Nome completo", valor: p.nomeCompleto, largo: true, obrigatorio: true, maxlength: 80 },
+        { id: "nome", rotulo: "Nome de exibição", valor: p.nome, obrigatorio: true, maxlength: 30, dica: "Aparece no menu lateral." },
+        { id: "cpf", rotulo: "CPF", valor: p.cpf, bloqueado: true },
+        { id: "nascimento", rotulo: "Data de nascimento", tipo: "date", valor: p.nascimento },
+        { id: "sexo", rotulo: "Sexo", tipo: "select", valor: p.sexo, opcoes: ["Feminino", "Masculino", "Outro", "Prefiro não informar"] },
+        { id: "celular", rotulo: "Celular (WhatsApp)", tipo: "tel", valor: p.celular, mascara: "telefone", maxlength: 15, obrigatorio: true },
+        { id: "email", rotulo: "E-mail", tipo: "email", valor: p.email, obrigatorio: true, maxlength: 80 },
+        { id: "ramal", rotulo: "Ramal da recepção", valor: p.ramal, mascara: "numero", maxlength: 8 },
+        { id: "rua", rotulo: "Rua", valor: e.rua, maxlength: 80 },
+        { id: "numero", rotulo: "Número", valor: e.numero, maxlength: 8 },
+        { id: "bairro", rotulo: "Bairro", valor: e.bairro, maxlength: 60 },
+        { id: "cidade", rotulo: "Cidade", valor: e.cidade, maxlength: 60 },
+        { id: "uf", rotulo: "UF", valor: e.uf, maxlength: 2 },
+        { id: "estado", rotulo: "Estado", valor: e.estado, maxlength: 40 },
+        { id: "cep", rotulo: "CEP", valor: e.cep, mascara: "cep", maxlength: 9 }
+      ],
+      aoSalvar: function (v, foto) {
+        var novos = {
+          nomeCompleto: v.nomeCompleto, nome: v.nome, nascimento: v.nascimento, sexo: v.sexo,
+          celular: v.celular, email: v.email, ramal: v.ramal,
+          endereco: { rua: v.rua, numero: v.numero, bairro: v.bairro, cidade: v.cidade, uf: v.uf.toUpperCase(), estado: v.estado, cep: v.cep }
+        };
+        if (foto !== undefined) novos.foto = foto;
+        if (!PerfilRecepcao.salvar(novos)) return "Não foi possível salvar: a foto é grande demais para o navegador. Tente outra imagem.";
+        FluxConfirmacao.sucesso("Dados atualizados com sucesso!");
+      }
+    });
   });
 }
 
@@ -113,6 +154,7 @@ function configurarSair() {
 
 document.addEventListener("DOMContentLoaded", function () {
   configurarCpf();
+  configurarEdicao();
   configurarSair();
   PerfilRecepcao.aoAtualizar(montar); // refaz a tela se o perfil mudar em outra aba
 });

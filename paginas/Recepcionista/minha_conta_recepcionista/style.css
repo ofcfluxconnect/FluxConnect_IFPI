@@ -786,3 +786,20 @@ body.rv .container-user .avatar-user {
     justify-content: center;
   }
 }
+
+/* ---------- editar dados ---------- */
+.conta-avatar {
+  overflow: hidden;
+}
+
+.btn-editar-conta {
+  align-self: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .btn-editar-conta {
+    width: 100%;
+    justify-content: center;
+  }
+}
