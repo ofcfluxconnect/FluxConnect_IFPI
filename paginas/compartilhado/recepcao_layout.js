@@ -9,7 +9,7 @@
   // enderecos montados a partir deste arquivo: funcionam em telas de qualquer pasta
   var BASE = document.currentScript ? document.currentScript.src : location.href;
   var PAGINA_LOGIN = new URL("../tela_login/fluxconnect_login_enxuto/index.html", BASE).href;
-  var PAGINA_CONTA = new URL("../tela_conta_paciente/index.html", BASE).href;
+  var PAGINA_CONTA = new URL("../Paciente/tela_conta_paciente/index.html", BASE).href;
   var PAGINA_PERFIL_PROFISSIONAL = new URL("../meu_perfil_profissional/index.html", BASE).href;
   var PAGINA_PERFIL_ENFERMEIRO = new URL("../meu_perfil_enfermeiro/index.html", BASE).href;
   var PAGINA_PERFIL_BIOQUIMICO = new URL("../meu_perfil_bioquimico/index.html", BASE).href;

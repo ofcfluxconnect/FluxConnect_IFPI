@@ -365,12 +365,41 @@
     return (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
   }
 
-  function perfil() {
-    return Object.assign({ iniciais: iniciais(dadosPerfil.nomeCurto) }, dadosPerfil);
+  // ---------- perfil editavel (dados e foto salvos pelo proprio paciente) ----------
+  var CHAVE_PERFIL = "fluxconnect_paciente_perfil";
+  var CAMPOS_EDITAVEIS = ["nome", "nascimento", "sexo", "telefone", "email", "convenio",
+    "rua", "numero", "bairro", "cidade", "estado", "cep", "foto"];
+
+  function perfilSalvo() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_PERFIL) || "{}") || {}; } catch (e) { return {}; }
   }
 
+  // "Neymar da Silva Santos Junior" -> "Neymar Junior"
+  function nomeCurtoDe(nome) {
+    var partes = String(nome || "").trim().split(/\s+/).filter(Boolean);
+    return partes.length > 1 ? partes[0] + " " + partes[partes.length - 1] : (partes[0] || "");
+  }
+
+  function perfil() {
+    var p = Object.assign({ foto: "" }, dadosPerfil, perfilSalvo());
+    // enquanto o nome nao for editado, vale o nome curto de exemplo
+    if (perfilSalvo().nome) p.nomeCurto = nomeCurtoDe(p.nome);
+    return Object.assign({ iniciais: iniciais(p.nomeCurto) }, p);
+  }
+
+  // grava so os campos permitidos (o CPF nao muda). Devolve true se salvou.
+  function salvarPerfil(novos) {
+    var salvo = perfilSalvo();
+    CAMPOS_EDITAVEIS.forEach(function (k) { if (novos[k] !== undefined) salvo[k] = novos[k]; });
+    try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(salvo)); } catch (e) { return false; }
+    preencherNome();
+    return true;
+  }
+
+  // telas do paciente ficam em paginas/Paciente/; login e cadastro ficam direto em paginas/
   function url(caminho) {
-    return RAIZ + caminho;
+    if (/^(tela_login|tela_criacao_conta|tela_esqueci_minha_senha)\//.test(caminho)) return RAIZ + caminho;
+    return RAIZ + "Paciente/" + caminho;
   }
 
   // ---------- notificacoes do sininho (compartilhado/notificacoes.js) ----------
@@ -417,7 +446,16 @@
     var p = perfil();
     var valores = { "nome": p.nome, "nome-curto": p.nomeCurto, "iniciais": p.iniciais, "email": p.email };
     document.querySelectorAll("[data-paciente]").forEach(function (el) {
-      if (valores[el.dataset.paciente] != null) el.textContent = valores[el.dataset.paciente];
+      if (el.dataset.paciente === "iniciais" && p.foto) {
+        el.textContent = "";
+        var img = document.createElement("img");
+        img.src = p.foto;
+        img.alt = "";
+        img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;display:block";
+        el.appendChild(img);
+      } else if (valores[el.dataset.paciente] != null) {
+        el.textContent = valores[el.dataset.paciente];
+      }
     });
   }
 
@@ -426,6 +464,7 @@
 
   window.Paciente = {
     perfil: perfil,
+    salvarPerfil: salvarPerfil,
     consultas: consultas,
     proximas: proximas,
     realizadas: realizadas,
